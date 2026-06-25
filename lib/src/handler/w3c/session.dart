@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:appium_driver/async_core.dart';
 import 'package:appium_driver/src/common/request.dart';
 import 'package:appium_driver/src/common/w3c/command.dart';
@@ -33,7 +35,16 @@ class W3cSessionHandler extends SessionHandler {
     } catch (_){
       // This case occurs when the server replied MJSONWP,
       // 200 ok plus error message in the body.
-      throw SessionNotCreatedException(500, responseValue);
+      final String message;
+      if (responseValue is Map) {
+        final dynamic rawMessage = responseValue['message'];
+        message = rawMessage is String
+            ? rawMessage
+            : jsonEncode(responseValue);
+      } else {
+        message = responseValue.toString();
+      }
+      throw SessionNotCreatedException(500, message);
     }
   }
 
